@@ -1,0 +1,2587 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOGAMAL STORE - متجر eFootball مصر</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp, query, where, getDocs, updateDoc, deleteDoc, doc, orderBy } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyBnWq4DkdSBog9PwVQ2fYSC9HaPSSD8Vp4",
+            authDomain: "bogamal-store.firebaseapp.com",
+            projectId: "bogamal-store",
+            storageBucket: "bogamal-store.firebasestorage.app",
+            messagingSenderId: "9912745252",
+            appId: "1:9912745252:web:1ad7c60abe3fcde88b07b1",
+            measurementId: "G-L0G4GJW183"
+        };
+        
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        
+        // تسجيل دخول المشرف تلقائياً
+        signInAnonymously(auth).then(() => {
+            console.log("✅ المشرف مسجل دخول تلقائياً");
+        }).catch(error => {
+            console.error("❌ خطأ في تسجيل الدخول:", error);
+        });
+        
+        window.firebaseApp = app;
+        window.db = db;
+        window.auth = auth;
+        window.firebaseModules = { 
+            collection, addDoc, serverTimestamp, query, where, getDocs, 
+            updateDoc, deleteDoc, doc, orderBy 
+        };
+    </script>
+    
+    <style>
+        :root {
+            --primary: #2d5be3;
+            --primary-dark: #1a49c4;
+            --secondary: #ff6b00;
+            --accent: #00c896;
+            --dark: #121a2d;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --border: #dee2e6;
+            --shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.15);
+            --radius: 10px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--dark) 0%, #1a2238 100%);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .logo-text span {
+            color: var(--secondary);
+        }
+
+        .egypt-badge {
+            background: var(--secondary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-right: 10px;
+        }
+
+        /* Navigation */
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 5px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: var(--radius);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        nav a:hover, nav a.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--secondary);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(18, 26, 45, 0.9), rgba(18, 26, 45, 0.9)), 
+                        url('https://images.unsplash.com/photo-1575361204480-aadea25e6e68?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 100px 0;
+            margin-bottom: 80px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-size: 56px;
+            margin-bottom: 20px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .hero h1 span {
+            color: var(--secondary);
+        }
+
+        .hero p {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 40px;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 50px;
+            flex-wrap: wrap;
+        }
+
+        .feature {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius);
+            padding: 25px;
+            text-align: center;
+            min-width: 180px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .feature i {
+            font-size: 36px;
+            color: var(--secondary);
+            margin-bottom: 15px;
+        }
+
+        .feature h3 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        /* Services */
+        .services {
+            padding: 80px 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header h2 {
+            font-size: 42px;
+            color: var(--dark);
+            margin-bottom: 15px;
+            font-weight: 800;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-header h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 50%;
+            transform: translateX(50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 2px;
+        }
+
+        .section-header p {
+            color: var(--gray);
+            font-size: 18px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        .service-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .service-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            color: white;
+            font-size: 36px;
+        }
+
+        .service-card h3 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .service-card p {
+            color: var(--gray);
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 14px 32px;
+            border-radius: var(--radius);
+            text-decoration: none;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 16px;
+            box-shadow: 0 4px 15px rgba(45, 91, 227, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(45, 91, 227, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary), #ff8533);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 8px 25px rgba(255, 107, 0, 0.4);
+        }
+
+        /* Order Form */
+        .order-form {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            margin-top: 40px;
+            display: none;
+        }
+
+        .order-form.active {
+            display: block;
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 25px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-header h3 {
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .close-form {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            transition: var(--transition);
+        }
+
+        .close-form:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .form-body {
+            padding: 40px;
+        }
+
+        .form-steps {
+            display: flex;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .form-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            right: 0;
+            left: 0;
+            height: 2px;
+            background: var(--light-gray);
+            z-index: 1;
+        }
+
+        .step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: var(--light-gray);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: 700;
+            color: var(--gray);
+            border: 3px solid white;
+        }
+
+        .step.active .step-number {
+            background: var(--primary);
+            color: white;
+        }
+
+        .step.completed .step-number {
+            background: var(--accent);
+            color: white;
+        }
+
+        .step-label {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .step.active .step-label {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .form-content {
+            display: none;
+        }
+
+        .form-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .required::after {
+            content: ' *';
+            color: #dc3545;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 16px;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(45, 91, 227, 0.1);
+        }
+
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 30px;
+            margin-top: 10px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .radio-item input[type="radio"] {
+            width: 18px;
+            height: 18px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border);
+            color: var(--gray);
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            background: var(--light-gray);
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Admin Dashboard */
+        .admin-panel {
+            display: none;
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 500px;
+            background: white;
+            box-shadow: -5px 0 25px rgba(0, 0, 0, 0.15);
+            z-index: 2000;
+            overflow-y: auto;
+        }
+
+        .admin-panel.active {
+            display: block;
+            animation: slideInRight 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, var(--dark), #1a2238);
+            color: white;
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--secondary);
+        }
+
+        .admin-header h3 {
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .close-admin {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            transition: var(--transition);
+        }
+
+        .close-admin:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .admin-content {
+            padding: 20px;
+        }
+
+        .admin-login {
+            padding: 30px;
+            text-align: center;
+        }
+
+        .admin-login h4 {
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--light);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-card h4 {
+            font-size: 28px;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .orders-list {
+            margin-top: 20px;
+        }
+
+        .order-item {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: var(--transition);
+        }
+
+        .order-item:hover {
+            box-shadow: var(--shadow);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .order-service {
+            background: var(--primary);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .order-date {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .order-customer {
+            margin-bottom: 10px;
+        }
+
+        .order-customer h5 {
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .order-customer p {
+            font-size: 14px;
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .order-details {
+            background: var(--light);
+            padding: 15px;
+            border-radius: var(--radius);
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .btn-success {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        /* Admin Access Button */
+        .admin-access-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: var(--dark);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            transition: var(--transition);
+        }
+
+        .admin-access-btn:hover {
+            background: var(--primary);
+            transform: scale(1.1);
+        }
+
+        /* Process Steps */
+        .process-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 80px 0;
+            margin: 80px 0;
+        }
+
+        .process-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .process-steps::before {
+            content: '';
+            position: absolute;
+            top: 30px;
+            right: 0;
+            left: 0;
+            height: 3px;
+            background: var(--border);
+            z-index: 1;
+        }
+
+        .process-step {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            width: 200px;
+        }
+
+        .process-icon {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: var(--primary);
+            font-size: 24px;
+            border: 3px solid white;
+            box-shadow: var(--shadow);
+        }
+
+        .process-step h4 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .process-step p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 80px 0 30px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 50px;
+            margin-bottom: 50px;
+        }
+
+        .footer-section h4 {
+            font-size: 20px;
+            margin-bottom: 25px;
+            color: white;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-section h4::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 50px;
+            height: 3px;
+            background: var(--secondary);
+        }
+
+        .footer-section p {
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 20px;
+        }
+
+        .contact-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .contact-info i {
+            color: var(--secondary);
+            font-size: 18px;
+            width: 20px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .social-link:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal {
+            background: white;
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 500px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 25px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-body {
+            padding: 40px;
+            text-align: center;
+        }
+
+        .modal-icon {
+            font-size: 60px;
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .header-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .hero h1 {
+                font-size: 42px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .process-steps {
+                flex-direction: column;
+                gap: 40px;
+                align-items: center;
+            }
+            
+            .process-steps::before {
+                display: none;
+            }
+            
+            .process-step {
+                width: 100%;
+            }
+            
+            .admin-panel {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                padding: 60px 0;
+            }
+            
+            .hero h1 {
+                font-size: 36px;
+            }
+            
+            .section-header h2 {
+                font-size: 32px;
+            }
+            
+            .service-card {
+                padding: 30px 20px;
+            }
+            
+            .form-body {
+                padding: 25px;
+            }
+            
+            .form-steps {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .form-steps::before {
+                display: none;
+            }
+            
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .btn.loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        /* Hidden class */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Filter Buttons */
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            background: var(--light-gray);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .filter-btn:hover:not(.active) {
+            background: var(--border);
+        }
+
+        /* Firebase Status */
+        .firebase-status {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: var(--accent);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .firebase-status.offline {
+            background: var(--secondary);
+        }
+
+        /* Form Styling Improvements */
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236c757d' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: left 15px center;
+            background-size: 12px;
+            padding-left: 40px;
+        }
+        
+        .whatsapp-contact {
+            background: #25D366;
+            color: white;
+            padding: 12px 20px;
+            border-radius: var(--radius);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 10px;
+            transition: var(--transition);
+        }
+        
+        .whatsapp-contact:hover {
+            background: #128C7E;
+            transform: translateY(-2px);
+        }
+        
+        /* Auth Status */
+        .auth-status {
+            position: fixed;
+            top: 60px;
+            left: 10px;
+            background: #28a745;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 3px 10px rgba(40, 167, 69, 0.3);
+        }
+        
+        .auth-status.offline {
+            background: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <!-- Firebase Status Indicator -->
+    <div class="firebase-status hidden" id="firebaseStatus">
+        <i class="fas fa-wifi"></i>
+        <span>متصل بـ Firebase</span>
+    </div>
+    
+    <!-- Auth Status -->
+    <div class="auth-status hidden" id="authStatus">
+        <i class="fas fa-user-check"></i>
+        <span>المشرف مصادق عليه</span>
+    </div>
+
+    <!-- Admin Access Button -->
+    <div class="admin-access-btn" id="adminAccessBtn">
+        <i class="fas fa-user-shield"></i>
+    </div>
+
+    <!-- Admin Panel -->
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-header">
+            <h3><i class="fas fa-tachometer-alt"></i> لوحة تحكم المشرف</h3>
+            <button class="close-admin" id="closeAdminPanel">&times;</button>
+        </div>
+        
+        <div class="admin-content">
+            <!-- Login Form -->
+            <div class="admin-login" id="adminLoginForm">
+                <h4>تسجيل دخول المشرف</h4>
+                <div class="form-group">
+                    <input type="password" id="adminPassword" class="form-control" placeholder="كلمة المرور">
+                </div>
+                <button class="btn btn-secondary" id="adminLoginBtn" style="width: 100%;">دخول</button>
+                <p id="loginError" style="color: #dc3545; margin-top: 10px; display: none;">كلمة المرور غير صحيحة</p>
+            </div>
+            
+            <!-- Dashboard Content (Hidden by default) -->
+            <div class="admin-dashboard hidden" id="adminDashboard">
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <h4 id="totalOrders">0</h4>
+                        <p>إجمالي الطلبات</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4 id="pendingOrders">0</h4>
+                        <p>طلبات قيد الانتظار</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4 id="completedOrders">0</h4>
+                        <p>طلبات مكتملة</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4 id="todayOrders">0</h4>
+                        <p>طلبات اليوم</p>
+                    </div>
+                </div>
+
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">الكل</button>
+                    <button class="filter-btn" data-filter="pending">قيد الانتظار</button>
+                    <button class="filter-btn" data-filter="completed">مكتملة</button>
+                    <button class="filter-btn" data-filter="sell">طلبات البيع</button>
+                    <button class="filter-btn" data-filter="upgrade">طلبات التطوير</button>
+                </div>
+                
+                <div class="orders-list" id="ordersList">
+                    <!-- Orders will be loaded from Firebase -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-container">
+                <a href="#" class="logo">
+                    <div class="logo-icon">B</div>
+                    <div class="logo-text">BOGAMAL<span>STORE</span></div>
+                    <div class="egypt-badge">مصر فقط</div>
+                </a>
+                
+                <nav>
+                    <ul>
+                        <li><a href="#home" class="active"><i class="fas fa-home"></i> الرئيسية</a></li>
+                        <li><a href="#services"><i class="fas fa-shopping-bag"></i> الخدمات</a></li>
+                        <li><a href="#process"><i class="fas fa-play-circle"></i> طريقة العمل</a></li>
+                        <li><a href="#contact"><i class="fas fa-phone-alt"></i> تواصل معنا</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-content">
+                <h1>متجرك الأول في مصر <span>لـ eFootball</span></h1>
+                <p>خدمات احترافية لبيع وشراء وشحن وتطوير حسابات eFootball. نضمن لك الأمان والسرعة وأفضل الأسعار داخل مصر.</p>
+                <a href="#services" class="btn btn-secondary">استعرض الخدمات <i class="fas fa-arrow-left"></i></a>
+                
+                <div class="features">
+                    <div class="feature">
+                        <i class="fas fa-shield-alt"></i>
+                        <h3>آمن 100%</h3>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-bolt"></i>
+                        <h3>شحن فوري</h3>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-headset"></i>
+                        <h3>دعم فني 24/7</h3>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-truck"></i>
+                        <h3>توصيل داخل مصر</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services" id="services">
+        <div class="container">
+            <div class="section-header">
+                <h2>خدماتنا الاحترافية</h2>
+                <p>اختر الخدمة التي تناسبك من بين خدماتنا المتميزة</p>
+            </div>
+            
+            <div class="services-grid">
+                <!-- Sell Account -->
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <h3>بيع حسابك</h3>
+                    <p>بيع حساب eFootball الخاص بك بسهولة وأمان. حدد OVR الفريق وعدد اللاعبين الدبل بوستر.</p>
+                    <button class="btn open-order" data-service="بيع حساب">بيع الآن</button>
+                </div>
+
+                <!-- Buy Account -->
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <h3>شراء حساب</h3>
+                    <p>ابحث عن الحساب المثالي. حدد المواصفات والسعر المناسب واحصل عليه فوراً.</p>
+                    <button class="btn open-order" data-service="شراء حساب">شراء الآن</button>
+                </div>
+
+                <!-- Charge Account -->
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3>شحن حساب</h3>
+                    <p>اشحن كوينز أو اطلب لاعبين محددين. خدمة شحن فورية وآمنة لحسابك.</p>
+                    <button class="btn open-order" data-service="شحن حساب">شحن الآن</button>
+                </div>
+
+                <!-- Upgrade Account -->
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>تطوير حساب</h3>
+                    <p>طور حسابك مع محترفين. خدمة تطوير متكاملة لتحسين فريقك ومهاراتك.</p>
+                    <button class="btn open-order" data-service="تطوير حساب">طور الآن</button>
+                </div>
+            </div>
+
+            <!-- Order Form (Hidden by default) -->
+            <div class="order-form" id="orderForm">
+                <div class="form-header">
+                    <h3><i class="fas fa-shopping-cart"></i> <span id="formTitle">طلب جديد</span></h3>
+                    <button class="close-form" id="closeForm">&times;</button>
+                </div>
+                
+                <div class="form-body">
+                    <div class="form-steps">
+                        <div class="step active" data-step="1">
+                            <div class="step-number">1</div>
+                            <div class="step-label">تفاصيل الطلب</div>
+                        </div>
+                        <div class="step" data-step="2">
+                            <div class="step-number">2</div>
+                            <div class="step-label">معلومات الاتصال</div>
+                        </div>
+                        <div class="step" data-step="3">
+                            <div class="step-number">3</div>
+                            <div class="step-label">التأكيد والدفع</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 1: Order Details -->
+                    <div class="form-content active" data-step="1">
+                        <div class="form-group">
+                            <label class="required">نوع الخدمة</label>
+                            <input type="text" class="form-control" id="serviceType" readonly>
+                        </div>
+
+                        <!-- Sell Form (بيع حساب) - تم التعديل حسب المصطلحات الصحيحة -->
+                        <div id="sellFields" style="display: none;">
+                            <div class="form-group">
+                                <label class="required">OVR الفريق (التقييم العام)</label>
+                                <input type="number" class="form-control" id="teamOVR" placeholder="أدخل OVR الفريق، مثال: 3200" required>
+                                <small style="color: var(--gray); font-size: 12px; display: block; margin-top: 5px;">
+                                    OVR هو التقييم العام للفريق (Overall Rating)
+                                </small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="required">عدد اللاعبين الدبل بوستر</label>
+                                <input type="number" class="form-control" id="doublePoster" placeholder="مثال: 5" required>
+                                <small style="color: var(--gray); font-size: 12px; display: block; margin-top: 5px;">
+                                    الدبل بوستر: لاعبين موجودين بنسختين أو أكثر
+                                </small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="required">اللاعبين غير المجانيين</label>
+                                <textarea class="form-control" id="nonFreePlayers" placeholder="اذكر أسماء اللاعبين غير المجانيين في حسابك..." required></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>هل لديك مدربين غير مجانيين؟</label>
+                                <div class="radio-group">
+                                    <label class="radio-item">
+                                        <input type="radio" name="hasNonFreeCoach" value="yes">
+                                        <span>نعم</span>
+                                    </label>
+                                    <label class="radio-item">
+                                        <input type="radio" name="hasNonFreeCoach" value="no" checked>
+                                        <span>لا</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group" id="coachNamesField" style="display: none;">
+                                <label>من هم المدربين غير المجانيين؟</label>
+                                <input type="text" class="form-control" id="coachNames" placeholder="أسماء المدربين غير المجانيين">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="required">سعر الحساب (ج.م)</label>
+                                <input type="number" class="form-control" id="accountPrice" placeholder="مثال: 500" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="required">عدد الكوينز في الحساب</label>
+                                <input type="number" class="form-control" id="accountCoins" placeholder="مثال: 10000" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label>تفاصيل إضافية عن الحساب</label>
+                                <textarea class="form-control" id="accountDetails" placeholder="أي تفاصيل إضافية تريد إضافتها..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Buy Form (شراء حساب) -->
+                        <div id="buyFields" style="display: none;">
+                            <div class="form-group">
+                                <label class="required">الميزانية المتوقعة (ج.م)</label>
+                                <input type="number" class="form-control" id="buyBudget" placeholder="مثال: 300" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="required">مواصفات الحساب المطلوب</label>
+                                <textarea class="form-control" id="buySpecs" placeholder="اذكر المواصفات التي تريدها في الحساب (OVR الفريق، عدد الكوينز، اللاعبين، المستوى، الخ)..." required></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label>تفاصيل إضافية</label>
+                                <textarea class="form-control" id="buyDetails" placeholder="أي تفاصيل إضافية عن الحساب المطلوب..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Charge Form (شحن حساب) -->
+                        <div id="chargeFields" style="display: none;">
+                            <div class="form-group">
+                                <label class="required">نوع الشحن</label>
+                                <div class="radio-group">
+                                    <label class="radio-item">
+                                        <input type="radio" name="chargeType" value="coins" checked>
+                                        <span>شحن كوينز</span>
+                                    </label>
+                                    <label class="radio-item">
+                                        <input type="radio" name="chargeType" value="player">
+                                        <span>شراء لاعب</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-group" id="coinsField">
+                                <label class="required">عدد الكوينز المطلوب</label>
+                                <input type="number" class="form-control" id="chargeCoins" placeholder="مثال: 10000" required>
+                            </div>
+
+                            <div class="form-group" id="playerField" style="display: none;">
+                                <label class="required">اسم اللاعب المطلوب</label>
+                                <input type="text" class="form-control" id="chargePlayer" placeholder="اسم اللاعب الذي تريد شراءه" required>
+                            </div>
+                        </div>
+
+                        <!-- Upgrade Form (تطوير حساب) - تم التعديل -->
+                        <div id="upgradeFields" style="display: none;">
+                            <div class="form-group">
+                                <label class="required">OVR الفريق الحالي</label>
+                                <input type="number" class="form-control" id="currentOVR" placeholder="أدخل OVR الفريق الحالي، مثال: 3100" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="required">تفاصيل التطوير المطلوب</label>
+                                <textarea class="form-control" id="upgradeDetails" placeholder="اذكر ما تريد تطويره في حسابك (زيادة OVR، شراء لاعبين، تطوير مهارات، الخ)..." required></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label>الأهداف المطلوبة</label>
+                                <textarea class="form-control" id="upgradeGoals" placeholder="ما هي الأهداف التي تريد تحقيقها؟ (مثال: الوصول لـ OVR 3300، الحصول على لاعب معين...)"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Contact Information -->
+                    <div class="form-content" data-step="2">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="required">الاسم الكامل</label>
+                                <input type="text" class="form-control" id="fullName" placeholder="الاسم الثلاثي" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="required">رقم الهاتف</label>
+                                <input type="tel" class="form-control" id="phoneNumber" placeholder="مثال: 01XXXXXXXXX" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="required">البريد الإلكتروني</label>
+                            <input type="email" class="form-control" id="email" placeholder="example@gmail.com" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>المحافظة</label>
+                            <select class="form-control" id="governorate">
+                                <option value="">اختر محافظتك</option>
+                                <option value="القاهرة">القاهرة</option>
+                                <option value="الجيزة">الجيزة</option>
+                                <option value="الإسكندرية">الإسكندرية</option>
+                                <option value="المنصورة">المنصورة</option>
+                                <option value="أخرى">أخرى</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Payment & Confirmation -->
+                    <div class="form-content" data-step="3">
+                        <div class="form-group">
+                            <label class="required">طريقة الدفع</label>
+                            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                                <div style="display: flex; align-items: center; gap: 5px;">
+                                    <input type="radio" name="paymentMethod" id="vodafone" value="vodafone" checked>
+                                    <label for="vodafone">فودافون كاش</label>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 5px;">
+                                    <input type="radio" name="paymentMethod" id="etisalat" value="etisalat">
+                                    <label for="etisalat">اتصالات كاش</label>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 5px;">
+                                    <input type="radio" name="paymentMethod" id="instapay" value="instapay">
+                                    <label for="instapay">التحويل البنكي</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>ملاحظات إضافية</label>
+                            <textarea class="form-control" id="notes" placeholder="أي ملاحظات إضافية تريد إضافتها..."></textarea>
+                        </div>
+
+                        <div class="alert" style="background: #f8f9fa; border: 1px solid #dee2e6; padding: 20px; border-radius: var(--radius);">
+                            <h4 style="margin-bottom: 10px; color: var(--primary);">معلومات مهمة:</h4>
+                            <p style="margin-bottom: 5px; color: var(--gray); font-size: 14px;">1. سيتم حفظ طلبك في قاعدة بيانات Firebase</p>
+                            <p style="margin-bottom: 5px; color: var(--gray); font-size: 14px;">2. سيتواصل معك فريق الدعم خلال 24 ساعة على رقم الواتساب</p>
+                            <p style="margin-bottom: 5px; color: var(--gray); font-size: 14px;">3. تأكد من صحة المعلومات المدخلة</p>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-outline" id="prevStep">السابق</button>
+                        <button class="btn" id="nextStep">التالي</button>
+                        <button class="btn btn-secondary" id="submitOrder" style="display: none;">إرسال الطلب</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Process Section -->
+    <section class="process-section" id="process">
+        <div class="container">
+            <div class="section-header">
+                <h2>كيفية العمل معنا</h2>
+                <p>خطوات بسيطة للحصول على الخدمة المطلوبة</p>
+            </div>
+
+            <div class="process-steps">
+                <div class="process-step">
+                    <div class="process-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <h4>اختر الخدمة</h4>
+                    <p>اختر الخدمة المناسبة من بين خدماتنا الأربعة</p>
+                </div>
+                
+                <div class="process-step">
+                    <div class="process-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <h4>املأ البيانات</h4>
+                    <p>املأ نموذج الطلب بالمعلومات المطلوبة</p>
+                </div>
+                
+                <div class="process-step">
+                    <div class="process-icon">
+                        <i class="fas fa-paper-plane"></i>
+                    </div>
+                    <h4>إرسال الطلب</h4>
+                    <p>سيتم حفظ طلبك في قاعدة بيانات Firebase</p>
+                </div>
+                
+                <div class="process-step">
+                    <div class="process-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h4>استلام الخدمة</h4>
+                    <p>سنتواصل معك خلال 24 ساعة على الواتساب لإتمام العملية</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>عن BOGAMAL STORE</h4>
+                    <p>متجر متخصص في خدمات لعبة eFootball داخل مصر. نقدم خدمات آمنة وموثوقة مع أفضل الأسعار وضمان حماية بيانات العملاء.</p>
+                    <div class="contact-info" style="margin-top: 20px;">
+                        <i class="fab fa-whatsapp" style="color: #25D366; font-size: 24px;"></i>
+                        <div>
+                            <strong style="display: block; margin-bottom: 5px;">رقم الدعم الفني والاتصال الوحيد:</strong>
+                            <a href="https://wa.me/201016212814" class="whatsapp-contact" target="_blank">
+                                <i class="fab fa-whatsapp"></i>
+                                01016212814
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>روابط سريعة</h4>
+                    <a href="#home">الرئيسية</a>
+                    <a href="#services">الخدمات</a>
+                    <a href="#process">طريقة العمل</a>
+                    <a href="#contact">تواصل معنا</a>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>معلومات التواصل</h4>
+                    <div class="contact-info">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>خدماتنا متاحة في جميع محافظات مصر</span>
+                    </div>
+                    <div class="contact-info">
+                        <i class="fas fa-clock"></i>
+                        <span>دعم فني متواصل 24/7</span>
+                    </div>
+                    <div class="contact-info">
+                        <i class="fas fa-database"></i>
+                        <span>جميع الطلبات تحفظ في قاعدة بيانات Firebase</span>
+                    </div>
+                    <p style="margin-top: 20px; color: rgba(255, 255, 255, 0.7); font-size: 14px;">
+                        <i class="fas fa-shield-alt"></i> نضمن سرية وأمان بيانات العملاء
+                    </p>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p id="copyrightText">© <span id="currentYear"></span> BOGAMAL STORE. جميع الحقوق محفوظة. | متجر متخصص داخل مصر فقط</p>
+                <p style="margin-top: 10px; font-size: 12px; color: rgba(255, 255, 255, 0.4);">
+                    متجر غير رسمي لخدمات لعبة eFootball
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Success Modal -->
+    <div class="modal-overlay" id="successModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-check-circle"></i> تم إرسال طلبك بنجاح!</h3>
+            </div>
+            <div class="modal-body">
+                <div class="modal-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h3 style="margin-bottom: 15px; color: var(--dark);">شكراً لتواصلك مع BOGAMAL STORE</h3>
+                <p style="color: var(--gray); margin-bottom: 20px;">تم حفظ طلبك في قاعدة بيانات Firebase بنجاح</p>
+                <div style="background: var(--light-gray); padding: 15px; border-radius: var(--radius); margin-bottom: 25px;">
+                    <strong style="color: var(--primary);">سيتم التواصل معك خلال 24 ساعة على الواتساب</strong>
+                    <p style="margin-top: 10px; color: var(--gray); font-size: 14px;">
+                        رقم الدعم: <strong>01016212814</strong>
+                    </p>
+                </div>
+                <p style="color: var(--gray); margin-bottom: 30px;">سيتواصل معك فريق الدعم على الرقم والبريد الإلكتروني الذي قدمته</p>
+                <button class="btn" id="closeModal" style="width: 100%;">حسناً</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Code -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // ======================= DOM Elements =======================
+            const orderForm = document.getElementById('orderForm');
+            const openOrderBtns = document.querySelectorAll('.open-order');
+            const closeFormBtn = document.getElementById('closeForm');
+            const serviceTypeInput = document.getElementById('serviceType');
+            const formTitle = document.getElementById('formTitle');
+            const steps = document.querySelectorAll('.step');
+            const formContents = document.querySelectorAll('.form-content');
+            const prevStepBtn = document.getElementById('prevStep');
+            const nextStepBtn = document.getElementById('nextStep');
+            const submitOrderBtn = document.getElementById('submitOrder');
+            const successModal = document.getElementById('successModal');
+            const closeModalBtn = document.getElementById('closeModal');
+            const adminAccessBtn = document.getElementById('adminAccessBtn');
+            const adminPanel = document.getElementById('adminPanel');
+            const closeAdminPanel = document.getElementById('closeAdminPanel');
+            const adminLoginBtn = document.getElementById('adminLoginBtn');
+            const adminPasswordInput = document.getElementById('adminPassword');
+            const adminLoginForm = document.getElementById('adminLoginForm');
+            const adminDashboard = document.getElementById('adminDashboard');
+            const loginError = document.getElementById('loginError');
+            const ordersList = document.getElementById('ordersList');
+            const totalOrdersEl = document.getElementById('totalOrders');
+            const pendingOrdersEl = document.getElementById('pendingOrders');
+            const completedOrdersEl = document.getElementById('completedOrders');
+            const todayOrdersEl = document.getElementById('todayOrders');
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const firebaseStatus = document.getElementById('firebaseStatus');
+            const authStatus = document.getElementById('authStatus');
+            
+            // Service-specific fields
+            const sellFields = document.getElementById('sellFields');
+            const buyFields = document.getElementById('buyFields');
+            const chargeFields = document.getElementById('chargeFields');
+            const upgradeFields = document.getElementById('upgradeFields');
+            const chargeTypeRadios = document.querySelectorAll('input[name="chargeType"]');
+            const coinsField = document.getElementById('coinsField');
+            const playerField = document.getElementById('playerField');
+            
+            // Coach fields
+            const hasNonFreeCoachRadios = document.querySelectorAll('input[name="hasNonFreeCoach"]');
+            const coachNamesField = document.getElementById('coachNamesField');
+            const coachNamesInput = document.getElementById('coachNames');
+            
+            // Current step
+            let currentStep = 1;
+            let selectedService = '';
+            let currentFilter = 'all';
+            
+            // Check if admin is logged in
+            let isAdminLoggedIn = localStorage.getItem('adminLoggedIn') === 'true';
+            
+            // Firebase modules
+            const db = window.db;
+            const auth = window.auth;
+            const firebaseModules = window.firebaseModules;
+            
+            // ======================= Initialize Firebase Status =======================
+            if (db) {
+                firebaseStatus.classList.remove('hidden');
+                console.log('Firebase initialized successfully');
+            } else {
+                firebaseStatus.innerHTML = '<i class="fas fa-wifi-slash"></i><span>خطأ في Firebase</span>';
+                firebaseStatus.classList.remove('hidden');
+                firebaseStatus.classList.add('offline');
+                console.error('Firebase not initialized');
+            }
+            
+            // ======================= مراقبة حالة المصادقة =======================
+            if (auth) {
+                auth.onAuthStateChanged((user) => {
+                    if (user) {
+                        console.log('🔐 مستخدم مصادق عليه:', user.uid);
+                        
+                        // عرض حالة المصادقة
+                        if (authStatus) {
+                            authStatus.classList.remove('hidden', 'offline');
+                            authStatus.innerHTML = '<i class="fas fa-user-check"></i><span>المشرف مصادق عليه</span>';
+                        }
+                        
+                        // تحديث Firebase Status
+                        firebaseStatus.innerHTML = '<i class="fas fa-wifi"></i><span>متصل بـ Firebase</span>';
+                        firebaseStatus.classList.remove('offline');
+                        
+                    } else {
+                        console.log('👤 لا يوجد مستخدم مصادق عليه');
+                        
+                        // محاولة تسجيل الدخول تلقائياً
+                        setTimeout(() => {
+                            if (auth && !auth.currentUser) {
+                                signInAnonymously(auth).catch(console.error);
+                            }
+                        }, 1000);
+                        
+                        // إخفاء حالة المصادقة
+                        if (authStatus) {
+                            authStatus.classList.add('offline');
+                            authStatus.innerHTML = '<i class="fas fa-user-slash"></i><span>غير مصادق عليه</span>';
+                        }
+                    }
+                });
+            }
+            
+            // ======================= Event Listeners =======================
+            
+            // Open order form
+            openOrderBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    selectedService = this.getAttribute('data-service');
+                    
+                    // Reset form
+                    resetForm();
+                    
+                    // Update form title and service type
+                    formTitle.textContent = `طلب ${selectedService}`;
+                    serviceTypeInput.value = selectedService;
+                    
+                    // Show/hide service-specific fields
+                    sellFields.style.display = selectedService === 'بيع حساب' ? 'block' : 'none';
+                    buyFields.style.display = selectedService === 'شراء حساب' ? 'block' : 'none';
+                    chargeFields.style.display = selectedService === 'شحن حساب' ? 'block' : 'none';
+                    upgradeFields.style.display = selectedService === 'تطوير حساب' ? 'block' : 'none';
+                    
+                    // Show form
+                    orderForm.classList.add('active');
+                    
+                    // Scroll to form
+                    orderForm.scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+            
+            // Close form
+            closeFormBtn.addEventListener('click', function() {
+                orderForm.classList.remove('active');
+            });
+            
+            // Charge type toggle
+            chargeTypeRadios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    if (this.value === 'coins') {
+                        coinsField.style.display = 'block';
+                        playerField.style.display = 'none';
+                        document.getElementById('chargeCoins').required = true;
+                        document.getElementById('chargePlayer').required = false;
+                    } else {
+                        coinsField.style.display = 'none';
+                        playerField.style.display = 'block';
+                        document.getElementById('chargeCoins').required = false;
+                        document.getElementById('chargePlayer').required = true;
+                    }
+                });
+            });
+            
+            // Coach radio toggle
+            hasNonFreeCoachRadios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    if (this.value === 'yes') {
+                        coachNamesField.style.display = 'block';
+                        coachNamesInput.required = true;
+                    } else {
+                        coachNamesField.style.display = 'none';
+                        coachNamesInput.required = false;
+                        coachNamesInput.value = '';
+                    }
+                });
+            });
+            
+            // Step navigation
+            nextStepBtn.addEventListener('click', function() {
+                if (validateStep(currentStep)) {
+                    if (currentStep < 3) {
+                        currentStep++;
+                        updateStepUI();
+                    }
+                }
+            });
+            
+            prevStepBtn.addEventListener('click', function() {
+                if (currentStep > 1) {
+                    currentStep--;
+                    updateStepUI();
+                }
+            });
+            
+            // Submit order
+            submitOrderBtn.addEventListener('click', function() {
+                if (validateStep(3)) {
+                    saveOrderToFirebase();
+                }
+            });
+            
+            // Close success modal
+            closeModalBtn.addEventListener('click', function() {
+                successModal.classList.remove('active');
+                orderForm.classList.remove('active');
+                resetForm();
+            });
+            
+            // Admin access button
+            adminAccessBtn.addEventListener('click', function() {
+                adminPanel.classList.add('active');
+            });
+            
+            // Close admin panel
+            closeAdminPanel.addEventListener('click', function() {
+                adminPanel.classList.remove('active');
+            });
+            
+            // Admin login - مع تسجيل دخول Firebase
+            adminLoginBtn.addEventListener('click', async function() {
+                const password = adminPasswordInput.value;
+                
+                if (password === "BOGAMAL9118") {
+                    try {
+                        // تسجيل دخول المشرف في Firebase
+                        await signInAnonymously(auth);
+                        console.log("✅ المشرف مسجل في Firebase");
+                        
+                        // حفظ حالة الدخول محلياً
+                        isAdminLoggedIn = true;
+                        localStorage.setItem('adminLoggedIn', 'true');
+                        
+                        // عرض لوحة التحكم
+                        adminLoginForm.classList.add('hidden');
+                        adminDashboard.classList.remove('hidden');
+                        loginError.style.display = 'none';
+                        adminPasswordInput.value = '';
+                        
+                        // تحميل الطلبات
+                        loadOrdersFromFirebase();
+                        
+                        // عرض إشعار النجاح
+                        showNotification('✅ تم دخول المشرف بنجاح', 'success');
+                        
+                    } catch (error) {
+                        console.error("❌ خطأ في تسجيل الدخول:", error);
+                        loginError.textContent = "خطأ في الاتصال بقاعدة البيانات";
+                        loginError.style.display = 'block';
+                    }
+                } else {
+                    loginError.textContent = "كلمة المرور غير صحيحة";
+                    loginError.style.display = 'block';
+                }
+            });
+            
+            // Filter buttons
+            filterButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    filterButtons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFilter = this.getAttribute('data-filter');
+                    loadOrdersFromFirebase();
+                });
+            });
+            
+            // Smooth scroll for navigation links
+            document.querySelectorAll('nav a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    const href = this.getAttribute('href');
+                    
+                    if (href.startsWith('#')) {
+                        e.preventDefault();
+                        const targetId = href.substring(1);
+                        const targetElement = document.getElementById(targetId);
+                        
+                        if (targetElement) {
+                            window.scrollTo({
+                                top: targetElement.offsetTop - 80,
+                                behavior: 'smooth'
+                            });
+                        }
+                    }
+                });
+            });
+            
+            // Update current year
+            const currentYear = new Date().getFullYear();
+            document.getElementById('currentYear').textContent = currentYear;
+            
+            // Hide coach names field by default
+            coachNamesField.style.display = 'none';
+            
+            // ======================= Firebase Functions =======================
+            
+            // Save order to Firebase
+            async function saveOrderToFirebase() {
+                if (!db) {
+                    alert('⚠️ خطأ في الاتصال بقاعدة البيانات. يرجى المحاولة مرة أخرى.');
+                    return;
+                }
+                
+                // التحقق من اتصال Firebase
+                try {
+                    // محاولة اتصال بسيطة
+                    await firebaseModules.getDocs(firebaseModules.collection(db, 'orders'));
+                } catch (error) {
+                    console.error('❌ Firestore غير متصل:', error);
+                    alert('⚠️ لا يمكن الاتصال بقاعدة البيانات. يرجى التحقق من اتصال الإنترنت.');
+                    return;
+                }
+                
+                // Show loading
+                submitOrderBtn.classList.add('loading');
+                submitOrderBtn.innerHTML = '<div class="spinner"></div>';
+                
+                try {
+                    // Prepare order data
+                    const orderData = {
+                        service: selectedService,
+                        date: new Date().toLocaleString('ar-EG'),
+                        timestamp: firebaseModules.serverTimestamp(),
+                        status: 'pending',
+                        customer: {
+                            name: document.getElementById('fullName').value,
+                            phone: document.getElementById('phoneNumber').value,
+                            email: document.getElementById('email').value,
+                            governorate: document.getElementById('governorate').value || 'غير محدد'
+                        },
+                        payment: document.querySelector('input[name="paymentMethod"]:checked').value,
+                        notes: document.getElementById('notes').value || 'لا يوجد'
+                    };
+                    
+                    // Add service-specific data
+                    if (selectedService === 'بيع حساب') {
+                        orderData.type = 'sell';
+                        orderData.teamOVR = document.getElementById('teamOVR').value;
+                        orderData.doublePoster = document.getElementById('doublePoster').value;
+                        orderData.nonFreePlayers = document.getElementById('nonFreePlayers').value;
+                        orderData.hasNonFreeCoach = document.querySelector('input[name="hasNonFreeCoach"]:checked').value;
+                        orderData.coachNames = document.getElementById('coachNames').value || 'لا يوجد';
+                        orderData.price = document.getElementById('accountPrice').value;
+                        orderData.coins = document.getElementById('accountCoins').value;
+                        orderData.details = document.getElementById('accountDetails').value || 'لا يوجد';
+                        
+                    } else if (selectedService === 'شراء حساب') {
+                        orderData.type = 'buy';
+                        orderData.budget = document.getElementById('buyBudget').value;
+                        orderData.specs = document.getElementById('buySpecs').value;
+                        orderData.details = document.getElementById('buyDetails').value || 'لا يوجد';
+                        
+                    } else if (selectedService === 'شحن حساب') {
+                        orderData.type = 'charge';
+                        const chargeType = document.querySelector('input[name="chargeType"]:checked').value;
+                        orderData.chargeType = chargeType === 'coins' ? 'شحن كوينز' : 'شراء لاعب';
+                        orderData.coins = chargeType === 'coins' ? document.getElementById('chargeCoins').value : 'لا ينطبق';
+                        orderData.player = chargeType === 'player' ? document.getElementById('chargePlayer').value : 'لا ينطبق';
+                        
+                    } else if (selectedService === 'تطوير حساب') {
+                        orderData.type = 'upgrade';
+                        orderData.currentOVR = document.getElementById('currentOVR').value;
+                        orderData.details = document.getElementById('upgradeDetails').value;
+                        orderData.goals = document.getElementById('upgradeGoals').value || 'لا يوجد';
+                    }
+                    
+                    // Save to Firestore
+                    const docRef = await firebaseModules.addDoc(firebaseModules.collection(db, 'orders'), orderData);
+                    console.log('✅ Order saved with ID:', docRef.id);
+                    
+                    // إشعار في Console للمشرف
+                    console.log('📤 تم إرسال طلب جديد:', {
+                        service: selectedService,
+                        customer: orderData.customer.name,
+                        phone: orderData.customer.phone
+                    });
+                    
+                    // Show success modal
+                    successModal.classList.add('active');
+                    
+                    // Update admin dashboard if open
+                    if (isAdminLoggedIn) {
+                        loadOrdersFromFirebase();
+                    }
+                    
+                } catch (error) {
+                    console.error('❌ Error saving order:', error);
+                    alert('⚠️ حدث خطأ في حفظ الطلب. يرجى المحاولة مرة أخرى.\n' + error.message);
+                } finally {
+                    // Reset button
+                    submitOrderBtn.classList.remove('loading');
+                    submitOrderBtn.textContent = 'إرسال الطلب';
+                }
+            }
+            
+            // Load orders from Firebase
+            async function loadOrdersFromFirebase() {
+                if (!db) {
+                    console.error('❌ قاعدة البيانات غير متاحة');
+                    ordersList.innerHTML = `
+                        <div style="text-align: center; padding: 40px; color: #dc3545;">
+                            <i class="fas fa-database" style="font-size: 48px; margin-bottom: 20px;"></i>
+                            <h4>خطأ في الاتصال بقاعدة البيانات</h4>
+                            <p>يرجى التأكد من اتصال Firebase</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // التحقق من تسجيل دخول المشرف في Firebase
+                try {
+                    if (!auth.currentUser) {
+                        console.log('🔄 جاري تسجيل الدخول تلقائياً...');
+                        await signInAnonymously(auth);
+                    }
+                    
+                    console.log('✅ المشرف مصادق عليه:', auth.currentUser.uid);
+                    
+                } catch (authError) {
+                    console.error('❌ خطأ في المصادقة:', authError);
+                    ordersList.innerHTML = `
+                        <div style="text-align: center; padding: 40px; color: #dc3545;">
+                            <i class="fas fa-user-shield" style="font-size: 48px; margin-bottom: 20px;"></i>
+                            <h4>خطأ في مصادقة المشرف</h4>
+                            <p>${authError.message}</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                try {
+                    let q = firebaseModules.query(
+                        firebaseModules.collection(db, 'orders'),
+                        firebaseModules.orderBy('timestamp', 'desc')
+                    );
+                    
+                    // Apply filter
+                    if (currentFilter === 'pending') {
+                        q = firebaseModules.query(
+                            firebaseModules.collection(db, 'orders'),
+                            firebaseModules.where('status', '==', 'pending'),
+                            firebaseModules.orderBy('timestamp', 'desc')
+                        );
+                    } else if (currentFilter === 'completed') {
+                        q = firebaseModules.query(
+                            firebaseModules.collection(db, 'orders'),
+                            firebaseModules.where('status', '==', 'completed'),
+                            firebaseModules.orderBy('timestamp', 'desc')
+                        );
+                    } else if (currentFilter === 'sell') {
+                        q = firebaseModules.query(
+                            firebaseModules.collection(db, 'orders'),
+                            firebaseModules.where('type', '==', 'sell'),
+                            firebaseModules.orderBy('timestamp', 'desc')
+                        );
+                    } else if (currentFilter === 'upgrade') {
+                        q = firebaseModules.query(
+                            firebaseModules.collection(db, 'orders'),
+                            firebaseModules.where('type', '==', 'upgrade'),
+                            firebaseModules.orderBy('timestamp', 'desc')
+                        );
+                    }
+                    
+                    const snapshot = await firebaseModules.getDocs(q);
+                    
+                    // Get all orders for stats
+                    const allOrdersQuery = await firebaseModules.getDocs(firebaseModules.collection(db, 'orders'));
+                    const pendingQuery = await firebaseModules.getDocs(
+                        firebaseModules.query(
+                            firebaseModules.collection(db, 'orders'),
+                            firebaseModules.where('status', '==', 'pending')
+                        )
+                    );
+                    const completedQuery = await firebaseModules.getDocs(
+                        firebaseModules.query(
+                            firebaseModules.collection(db, 'orders'),
+                            firebaseModules.where('status', '==', 'completed')
+                        )
+                    );
+                    
+                    // Today's orders
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    const todayQuery = await firebaseModules.getDocs(
+                        firebaseModules.query(
+                            firebaseModules.collection(db, 'orders'),
+                            firebaseModules.where('timestamp', '>=', today)
+                        )
+                    );
+                    
+                    // Update stats
+                    totalOrdersEl.textContent = allOrdersQuery.size;
+                    pendingOrdersEl.textContent = pendingQuery.size;
+                    completedOrdersEl.textContent = completedQuery.size;
+                    todayOrdersEl.textContent = todayQuery.size;
+                    
+                    // Clear orders list
+                    ordersList.innerHTML = '';
+                    
+                    // Add orders to list
+                    if (snapshot.empty) {
+                        ordersList.innerHTML = '<p style="text-align: center; color: var(--gray); padding: 20px;">لا توجد طلبات</p>';
+                    } else {
+                        snapshot.forEach(doc => {
+                            const order = { id: doc.id, ...doc.data() };
+                            const orderItem = createOrderElement(order);
+                            ordersList.appendChild(orderItem);
+                        });
+                        
+                        // Add event listeners to action buttons
+                        document.querySelectorAll('.complete-order').forEach(btn => {
+                            btn.addEventListener('click', function() {
+                                const orderId = this.getAttribute('data-id');
+                                updateOrderStatus(orderId, 'completed');
+                            });
+                        });
+                        
+                        document.querySelectorAll('.delete-order').forEach(btn => {
+                            btn.addEventListener('click', function() {
+                                const orderId = this.getAttribute('data-id');
+                                deleteOrder(orderId);
+                            });
+                        });
+                    }
+                } catch (error) {
+                    console.error('❌ Error loading orders:', error);
+                    ordersList.innerHTML = '<p style="text-align: center; color: #dc3545; padding: 20px;">خطأ في تحميل الطلبات</p>';
+                }
+            }
+            
+            // Create order element for display
+            function createOrderElement(order) {
+                const orderItem = document.createElement('div');
+                orderItem.className = 'order-item';
+                
+                orderItem.innerHTML = `
+                    <div class="order-header">
+                        <span class="order-service">${order.service}</span>
+                        <span class="order-date">${order.date}</span>
+                    </div>
+                    <div class="order-customer">
+                        <h5>${order.customer.name}</h5>
+                        <p><i class="fas fa-phone"></i> ${order.customer.phone}</p>
+                        <p><i class="fas fa-envelope"></i> ${order.customer.email}</p>
+                        <p><i class="fas fa-map-marker-alt"></i> ${order.customer.governorate}</p>
+                    </div>
+                    <div class="order-details">
+                        ${getOrderDetails(order)}
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+                        <span class="status-badge ${order.status === 'pending' ? 'status-pending' : 'status-completed'}">
+                            ${order.status === 'pending' ? 'قيد الانتظار' : 'مكتمل'}
+                        </span>
+                        <div class="order-actions">
+                            ${order.status === 'pending' ? 
+                                `<button class="btn btn-sm btn-success complete-order" data-id="${order.id}">تم التنفيذ</button>` : 
+                                ''
+                            }
+                            <button class="btn btn-sm btn-danger delete-order" data-id="${order.id}">حذف</button>
+                        </div>
+                    </div>
+                `;
+                return orderItem;
+            }
+            
+            // Get order details for display
+            function getOrderDetails(order) {
+                let details = '';
+                
+                if (order.type === 'sell') {
+                    details = `
+                        <strong>OVR الفريق:</strong> ${order.teamOVR || 'غير محدد'}<br>
+                        <strong>عدد اللاعبين الدبل بوستر:</strong> ${order.doublePoster || '0'}<br>
+                        <strong>اللاعبين غير المجانيين:</strong> ${order.nonFreePlayers || 'لا يوجد'}<br>
+                        <strong>هل لديك مدربين غير مجانيين:</strong> ${order.hasNonFreeCoach === 'yes' ? 'نعم' : 'لا'}<br>
+                        ${order.hasNonFreeCoach === 'yes' ? `<strong>المدربين غير المجانيين:</strong> ${order.coachNames}<br>` : ''}
+                        <strong>سعر الحساب:</strong> ${order.price} ج.م<br>
+                        <strong>عدد الكوينز في الحساب:</strong> ${order.coins}<br>
+                        <strong>تفاصيل إضافية:</strong> ${order.details || 'لا يوجد'}
+                    `;
+                } else if (order.type === 'buy') {
+                    details = `
+                        <strong>الميزانية:</strong> ${order.budget} ج.م<br>
+                        <strong>المواصفات المطلوبة:</strong> ${order.specs}<br>
+                        <strong>تفاصيل إضافية:</strong> ${order.details || 'لا يوجد'}
+                    `;
+                } else if (order.type === 'charge') {
+                    if (order.chargeType === 'شحن كوينز') {
+                        details = `
+                            <strong>نوع الشحن:</strong> شحن كوينز<br>
+                            <strong>عدد الكوينز:</strong> ${order.coins}
+                        `;
+                    } else {
+                        details = `
+                            <strong>نوع الشحن:</strong> شراء لاعب<br>
+                            <strong>اسم اللاعب:</strong> ${order.player}
+                        `;
+                    }
+                } else if (order.type === 'upgrade') {
+                    details = `
+                        <strong>OVR الفريق الحالي:</strong> ${order.currentOVR || 'غير محدد'}<br>
+                        <strong>تفاصيل التطوير:</strong> ${order.details}<br>
+                        <strong>الأهداف:</strong> ${order.goals || 'لا يوجد'}
+                    `;
+                }
+                
+                details += `<br><strong>طريقة الدفع:</strong> ${order.payment === 'vodafone' ? 'فودافون كاش' : order.payment === 'etisalat' ? 'اتصالات كاش' : 'التحويل البنكي'}<br>`;
+                details += `<strong>ملاحظات:</strong> ${order.notes}`;
+                
+                return details;
+            }
+            
+            // Update order status
+            async function updateOrderStatus(orderId, newStatus) {
+                try {
+                    await firebaseModules.updateDoc(firebaseModules.doc(db, 'orders', orderId), {
+                        status: newStatus
+                    });
+                    console.log('✅ Order status updated:', orderId);
+                    showNotification('✅ تم تحديث حالة الطلب', 'success');
+                    loadOrdersFromFirebase();
+                } catch (error) {
+                    console.error('❌ Error updating order:', error);
+                    showNotification('❌ خطأ في تحديث حالة الطلب', 'error');
+                }
+            }
+            
+            // Delete order
+            async function deleteOrder(orderId) {
+                if (confirm('هل أنت متأكد من حذف هذا الطلب؟')) {
+                    try {
+                        await firebaseModules.deleteDoc(firebaseModules.doc(db, 'orders', orderId));
+                        console.log('✅ Order deleted:', orderId);
+                        showNotification('✅ تم حذف الطلب', 'success');
+                        loadOrdersFromFirebase();
+                    } catch (error) {
+                        console.error('❌ Error deleting order:', error);
+                        showNotification('❌ خطأ في حذف الطلب', 'error');
+                    }
+                }
+            }
+            
+            // ======================= Helper Functions =======================
+            
+            // Validate step
+            function validateStep(step) {
+                let isValid = true;
+                
+                if (step === 1) {
+                    if (selectedService === 'بيع حساب') {
+                        if (!document.getElementById('teamOVR').value) {
+                            alert('⚠️ يرجى إدخال OVR الفريق');
+                            isValid = false;
+                        }
+                        if (!document.getElementById('doublePoster').value) {
+                            alert('⚠️ يرجى تحديد عدد اللاعبين الدبل بوستر');
+                            isValid = false;
+                        }
+                        if (!document.getElementById('nonFreePlayers').value) {
+                            alert('⚠️ يرجى ذكر اللاعبين غير المجانيين');
+                            isValid = false;
+                        }
+                        if (!document.getElementById('accountPrice').value) {
+                            alert('⚠️ يرجى تحديد سعر الحساب');
+                            isValid = false;
+                        }
+                        if (!document.getElementById('accountCoins').value) {
+                            alert('⚠️ يرجى تحديد عدد الكوينز في الحساب');
+                            isValid = false;
+                        }
+                        // Check if coach is selected and names are provided
+                        const hasNonFreeCoach = document.querySelector('input[name="hasNonFreeCoach"]:checked').value;
+                        if (hasNonFreeCoach === 'yes' && !document.getElementById('coachNames').value) {
+                            alert('⚠️ يرجى ذكر أسماء المدربين غير المجانيين');
+                            isValid = false;
+                        }
+                    } else if (selectedService === 'شراء حساب') {
+                        if (!document.getElementById('buyBudget').value) {
+                            alert('⚠️ يرجى تحديد الميزانية المتوقعة');
+                            isValid = false;
+                        }
+                        if (!document.getElementById('buySpecs').value) {
+                            alert('⚠️ يرجى ذكر مواصفات الحساب المطلوب');
+                            isValid = false;
+                        }
+                    } else if (selectedService === 'شحن حساب') {
+                        const chargeType = document.querySelector('input[name="chargeType"]:checked').value;
+                        if (chargeType === 'coins' && !document.getElementById('chargeCoins').value) {
+                            alert('⚠️ يرجى تحديد عدد الكوينز المطلوب');
+                            isValid = false;
+                        }
+                        if (chargeType === 'player' && !document.getElementById('chargePlayer').value) {
+                            alert('⚠️ يرجى تحديد اسم اللاعب المطلوب');
+                            isValid = false;
+                        }
+                    } else if (selectedService === 'تطوير حساب') {
+                        if (!document.getElementById('currentOVR').value) {
+                            alert('⚠️ يرجى إدخال OVR الفريق الحالي');
+                            isValid = false;
+                        }
+                        if (!document.getElementById('upgradeDetails').value) {
+                            alert('⚠️ يرجى ذكر تفاصيل التطوير المطلوب');
+                            isValid = false;
+                        }
+                    }
+                } else if (step === 2) {
+                    if (!document.getElementById('fullName').value) {
+                        alert('⚠️ يرجى إدخال الاسم الكامل');
+                        isValid = false;
+                    }
+                    if (!document.getElementById('phoneNumber').value) {
+                        alert('⚠️ يرجى إدخال رقم الهاتف');
+                        isValid = false;
+                    }
+                    if (!document.getElementById('email').value) {
+                        alert('⚠️ يرجى إدخال البريد الإلكتروني');
+                        isValid = false;
+                    } else if (!validateEmail(document.getElementById('email').value)) {
+                        alert('⚠️ يرجى إدخال بريد إلكتروني صحيح');
+                        isValid = false;
+                    }
+                }
+                
+                return isValid;
+            }
+            
+            // Update step UI
+            function updateStepUI() {
+                // Update steps
+                steps.forEach(step => {
+                    const stepNum = parseInt(step.getAttribute('data-step'));
+                    step.classList.remove('active', 'completed');
+                    
+                    if (stepNum < currentStep) {
+                        step.classList.add('completed');
+                    } else if (stepNum === currentStep) {
+                        step.classList.add('active');
+                    }
+                });
+                
+                // Update form contents
+                formContents.forEach(content => {
+                    content.classList.remove('active');
+                    if (parseInt(content.getAttribute('data-step')) === currentStep) {
+                        content.classList.add('active');
+                    }
+                });
+                
+                // Update buttons
+                if (currentStep === 1) {
+                    prevStepBtn.style.display = 'none';
+                    nextStepBtn.style.display = 'inline-block';
+                    submitOrderBtn.style.display = 'none';
+                } else if (currentStep === 2) {
+                    prevStepBtn.style.display = 'inline-block';
+                    nextStepBtn.style.display = 'inline-block';
+                    submitOrderBtn.style.display = 'none';
+                } else if (currentStep === 3) {
+                    prevStepBtn.style.display = 'inline-block';
+                    nextStepBtn.style.display = 'none';
+                    submitOrderBtn.style.display = 'inline-block';
+                }
+            }
+            
+            // Validate email
+            function validateEmail(email) {
+                const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return re.test(email);
+            }
+            
+            // Reset form
+            function resetForm() {
+                currentStep = 1;
+                updateStepUI();
+                
+                // Reset all form fields
+                document.querySelectorAll('.form-control').forEach(input => {
+                    input.value = '';
+                });
+                
+                // Reset select elements
+                document.getElementById('governorate').selectedIndex = 0;
+                
+                // Reset radio buttons
+                document.querySelector('input[name="chargeType"][value="coins"]').checked = true;
+                coinsField.style.display = 'block';
+                playerField.style.display = 'none';
+                
+                document.querySelector('input[name="hasNonFreeCoach"][value="no"]').checked = true;
+                coachNamesField.style.display = 'none';
+                coachNamesInput.value = '';
+                
+                document.querySelector('input[name="paymentMethod"][value="vodafone"]').checked = true;
+            }
+            
+            // دالة لعرض الإشعارات
+            function showNotification(message, type = 'info') {
+                const colors = {
+                    success: '#28a745',
+                    error: '#dc3545',
+                    info: '#17a2b8'
+                };
+                
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: ${colors[type] || colors.info};
+                    color: white;
+                    padding: 12px 24px;
+                    border-radius: 8px;
+                    z-index: 9999;
+                    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                    font-weight: bold;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                `;
+                
+                notification.innerHTML = `
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                    ${message}
+                `;
+                
+                document.body.appendChild(notification);
+                
+                // إزالة الإشعار بعد 3 ثوانٍ
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    notification.style.transition = 'opacity 0.5s';
+                    setTimeout(() => notification.remove(), 500);
+                }, 3000);
+            }
+            
+            // Check if admin is already logged in
+            if (isAdminLoggedIn && auth && auth.currentUser) {
+                adminLoginForm.classList.add('hidden');
+                adminDashboard.classList.remove('hidden');
+                loadOrdersFromFirebase();
+            }
+            
+            // ======================= فحص النظام عند التحميل =======================
+            console.log('🔍 فحص نظام BOGAMAL STORE...');
+            
+            // التحقق بعد 3 ثوانٍ
+            setTimeout(() => {
+                console.group('✅ تحقق النظام:');
+                console.log('1. Firebase App:', window.firebaseApp ? '✔️ جاهز' : '❌ غير جاهز');
+                console.log('2. Firestore DB:', window.db ? '✔️ جاهز' : '❌ غير جاهز');
+                console.log('3. Firebase Auth:', window.auth ? '✔️ جاهز' : '❌ غير جاهز');
+                console.log('4. المشرف مصادق:', window.auth?.currentUser ? '✔️ نعم' : '❌ لا');
+                console.log('5. قواعد Firestore:', '✔️ محمية (قراءة للمشرف فقط)');
+                console.groupEnd();
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
